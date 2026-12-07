@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UBC Burgers | Gestión de Menú, Pedidos y Pagos</title>
+
+  <!-- Fuente Inter para una estética urbana y limpia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            ubc: {
+              dark: '#0f0e0d',
+              charcoal: '#1a1816',
+              card: '#221f1c',
+              amber: '#f59e0b',
+              ember: '#ea580c',
+              cream: '#faf7f2',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Ajustes visuales suaves y barra de desplazamiento discreta */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #faf7f2;
+      color: #18181b;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 108, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 113, 108, 0.55);
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeSlideIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#faf7f2] text-zinc-900 selection:bg-amber-400 selection:text-zinc-950">
+
+  <!-- Contenedor de notificaciones flotantes (reemplaza alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Modal de confirmación personalizado (sin window.confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-200 animate-fade-in">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-red-100 text-red-600 flex items-center justify-center shrink-0 font-bold text-lg">
+          !
+        </div>
+        <div class="flex-1">
+          <h3 id="confirm-title" class="text-lg font-bold text-zinc-900">Confirmar acción</h3>
+          <p id="confirm-message" class="text-sm text-zinc-600 mt-1 leading-relaxed">
+            ¿Estás seguro de realizar esta acción?
+          </p>
+        </div>
+      </div>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button id="confirm-cancel-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 bg-zinc-100 hover:bg-zinc-200 transition cursor-pointer">
+          Cancelar
+        </button>
+        <button id="confirm-ok-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 transition shadow-sm cursor-pointer">
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ENCABEZADO PRINCIPAL UBC -->
+  <header class="bg-[#0f0e0d] text-white border-b border-amber-500/20 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Marca UBC -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-zinc-950 flex items-center justify-center font-black text-xl shadow-md shadow-amber-500/20">
+              🍔
+            </div>
+            <div>
+              <div class="flex items-center gap-2.5">
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                  UBC <span class="text-amber-400">BURGERS</span>
+                </h1>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicador de estado en línea (solo círculo de estado) -->
+          <div class="flex items-center justify-center bg-zinc-900/90 border border-zinc-800 p-2 rounded-full">
+            <span id="online-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" title="En línea"></span>
+          </div>
+        </div>
+
+        <!-- Resumen rápido de métricas -->
+        <div class="flex items-center gap-2 sm:gap-3 text-xs overflow-x-auto pb-1 md:pb-0">
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 shrink-0">
+            <span class="text-zinc-400 block">En existencia</span>
+            <span id="header-stock-count" class="font-bold text-amber-400 text-sm">0 burgers</span>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 shrink-0">
+            <span class="text-zinc-400 block">Pedidos activos</span>
+            <span id="header-pending-orders" class="font-bold text-orange-400 text-sm">0</span>
+          </div>
+          <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 shrink-0">
+            <span class="text-zinc-400 block">Por cobrar</span>
+            <span id="header-pending-balance" class="font-bold text-emerald-400 text-sm">$0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- NAVEGACIÓN DE 3 PESTAÑAS PRINCIPALES -->
+      <nav aria-label="Secciones principales" class="mt-4 grid grid-cols-3 gap-2 bg-zinc-900/95 p-1.5 rounded-2xl border border-zinc-800">
+        <button
+          id="tab-btn-menu"
+          type="button"
+          onclick="switchTab('menu')"
+          class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer bg-amber-500 text-zinc-950 shadow-sm"
+        >
+          <span>🥩</span>
+          <span>MENÚ</span>
+        </button>
+
+        <button
+          id="tab-btn-pedidos"
+          type="button"
+          onclick="switchTab('pedidos')"
+          class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-zinc-300 hover:text-white hover:bg-zinc-800/80"
+        >
+          <span>📦</span>
+          <span>PEDIDOS</span>
+          <span id="nav-orders-badge" class="hidden sm:inline-flex items-center justify-center px-1.5 py-0.5 text-[11px] font-extrabold rounded-full bg-orange-500/20 text-orange-300">
+            0
+          </span>
+        </button>
+
+        <button
+          id="tab-btn-tarjeta"
+          type="button"
+          onclick="switchTab('tarjeta')"
+          class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-zinc-300 hover:text-white hover:bg-zinc-800/80"
+        >
+          <span>💳</span>
+          <span>TARJETA</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- 1. PESTAÑA "MENÚ"                                                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-section-menu" class="tab-section animate-fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Catálogo UBC</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight">Menú y Existencias</h2>
+          <p class="text-sm text-zinc-600 mt-0.5">
+            Agrega las hamburguesas disponibles, define precios e ingredientes, o pausa las que se agoten.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="restoreDefaultMenu()"
+          class="self-start sm:self-auto text-xs font-semibold text-zinc-600 hover:text-zinc-900 bg-white border border-zinc-300 hover:border-zinc-400 px-3 py-2 rounded-xl transition cursor-pointer"
+        >
+          Restaurar menú base UBC
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Formulario para agregar hamburguesa (minimizado por defecto) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-extrabold text-lg">+</span>
+              <div>
+                <h3 class="text-lg font-extrabold text-zinc-900">Nueva Hamburguesa</h3>
+                <p class="text-xs text-zinc-500">Se reflejará al instante en la pestaña de Pedidos</p>
+              </div>
+            </div>
+            <button
+              id="toggle-menu-form-btn"
+              type="button"
+              onclick="toggleCollapsible('menu-form-panel', 'toggle-menu-form-btn', 'Agregar', 'Cerrar')"
+              class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs shadow-sm transition cursor-pointer shrink-0"
+            >
+              Agregar
+            </button>
+          </div>
+
+          <div id="menu-form-panel" class="hidden mt-4 pt-4 border-t border-zinc-100">
+            <form id="menu-form" class="space-y-4">
+              <div>
+                <label for="burger-name" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                  Nombre de la hamburguesa *
+                </label>
+                <input
+                  id="burger-name"
+                  type="text"
+                  required
+                  placeholder="Ej. Trufa Smash UBC"
+                  class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="burger-price" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Precio ($) *
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
+                    <input
+                      id="burger-price"
+                      type="number"
+                      step="0.50"
+                      min="0"
+                      required
+                      placeholder="145.00"
+                      class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 pl-8 pr-3.5 py-2.5 text-sm font-semibold text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label for="burger-category" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Estilo / Categoría
+                  </label>
+                  <select
+                    id="burger-category"
+                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm font-medium text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                  >
+                    <option value="Clásica Smash">Clásica Smash</option>
+                    <option value="Doble / Especial">Doble / Especial</option>
+                    <option value="Ahumada & BBQ">Ahumada &amp; BBQ</option>
+                    <option value="Picante Urbana">Picante Urbana</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="burger-ingredients" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                  Ingredientes *
+                </label>
+                <textarea
+                  id="burger-ingredients"
+                  rows="3"
+                  required
+                  placeholder="Ej. Doble carne de res 180g, queso cheddar americano, tocino crujiente, cebolla caramelizada, salsa UBC..."
+                  class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                ></textarea>
+              </div>
+
+              <label class="flex items-center justify-between p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 cursor-pointer">
+                <div>
+                  <span class="block text-sm font-bold text-zinc-900">En existencia hoy</span>
+                  <span class="block text-xs text-zinc-600">Disponible para agregar a nuevos pedidos</span>
+                </div>
+                <input
+                  id="burger-available"
+                  type="checkbox"
+                  checked
+                  class="w-5 h-5 accent-amber-500 rounded cursor-pointer"
+                />
+              </label>
+
+              <button
+                type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-zinc-950 font-extrabold text-sm shadow-md shadow-amber-500/20 transition cursor-pointer"
+              >
+                Agregar al Menú UBC
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Lista de hamburguesas actuales -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-zinc-200/80">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-zinc-800">Hamburguesas registradas:</span>
+              <span id="menu-total-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-zinc-900 text-amber-400">0</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="filter-menu-all"
+                onclick="setMenuFilter('all')"
+                class="menu-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white cursor-pointer"
+              >
+                Todas
+              </button>
+              <button
+                type="button"
+                id="filter-menu-available"
+                onclick="setMenuFilter('available')"
+                class="menu-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer"
+              >
+                En existencia
+              </button>
+            </div>
+          </div>
+
+          <div id="menu-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. PESTAÑA "PEDIDOS"                                                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-section-pedidos" class="tab-section hidden animate-fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-orange-600">Despacho &amp; Entregas</span>
+          <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight">Pedidos UBC</h2>
+          <p class="text-sm text-zinc-600 mt-0.5">
+            Selecciona hamburguesas en existencia, calcula anticipo y saldo automáticamente, y abre WhatsApp o Google Maps con un toque.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Formulario para crear pedido (minimizado por defecto) -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-lg font-extrabold text-zinc-900">Registrar Nuevo Pedido</h3>
+              <p class="text-xs text-zinc-500">El total y el saldo restante se calculan solos</p>
+            </div>
+            <button
+              id="toggle-order-form-btn"
+              type="button"
+              onclick="toggleCollapsible('order-form-panel', 'toggle-order-form-btn', 'Agregar', 'Cerrar')"
+              class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs shadow-sm transition cursor-pointer shrink-0"
+            >
+              Agregar
+            </button>
+          </div>
+
+          <div id="order-form-panel" class="hidden mt-4 pt-4 border-t border-zinc-100">
+            <form id="order-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="order-client-name" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Nombre del cliente *
+                  </label>
+                  <input
+                    id="order-client-name"
+                    type="text"
+                    required
+                    placeholder="Ej. Valeria Mendoza"
+                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="order-whatsapp" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    WhatsApp del cliente *
+                  </label>
+                  <input
+                    id="order-whatsapp"
+                    type="tel"
+                    required
+                    placeholder="Ej. 5216561234567"
+                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                  />
+                  <span class="text-[11px] text-zinc-500 mt-1 block">Incluye código de país (ej. 52 para México)</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="order-address" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Dirección de entrega *
+                  </label>
+                  <input
+                    id="order-address"
+                    type="text"
+                    required
+                    placeholder="Av. Paseo de la Victoria #420, Col. Partido..."
+                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="order-delivery-date" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Fecha de entrega *
+                  </label>
+                  <input
+                    id="order-delivery-date"
+                    type="datetime-local"
+                    required
+                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                  />
+                </div>
+              </div>
+
+              <!-- Selector de hamburguesas en existencia -->
+              <div class="border border-zinc-200 rounded-2xl p-3.5 bg-zinc-50/70">
+                <div class="flex items-center justify-between mb-2.5">
+                  <span class="text-xs font-bold uppercase tracking-wider text-zinc-800">
+                    Hamburguesas en existencia
+                  </span>
+                  <span class="text-xs text-zinc-500">Elige cantidades</span>
+                </div>
+                <div id="order-burgers-selector" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
+              </div>
+
+              <!-- Anticipo y Resumen Automático -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+                <div>
+                  <label for="order-advance" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Anticipo recibido ($)
+                  </label>
+                  <div class="relative">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 font-bold text-zinc-400">$</span>
+                    <input
+                      id="order-advance"
+                      type="number"
+                      step="0.50"
+                      min="0"
+                      value="0"
+                      oninput="recalculateOrderSummary()"
+                      class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 pl-8 pr-3.5 py-2.5 text-sm font-bold text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                    />
+                  </div>
+                </div>
+
+                <!-- Caja de cálculos automáticos -->
+                <div class="bg-[#0f0e0d] text-white rounded-2xl p-3.5 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs text-zinc-400">
+                    <span>Total del pedido:</span>
+                    <span id="calc-total" class="text-base font-black text-amber-400">$0.00</span>
+                  </div>
+                  <div class="flex items-center justify-between text-xs text-zinc-400">
+                    <span>Anticipo:</span>
+                    <span id="calc-advance" class="font-semibold text-zinc-200">$0.00</span>
+                  </div>
+                  <div class="pt-1 border-t border-zinc-800 flex items-center justify-between text-xs">
+                    <span class="font-semibold text-emerald-300">Saldo pendiente:</span>
+                    <span id="calc-remaining" class="text-sm font-extrabold text-emerald-400">$0.00</span>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-zinc-950 font-extrabold text-sm shadow-md shadow-amber-500/20 transition cursor-pointer"
+              >
+                Guardar Pedido UBC
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Listado de pedidos registrados -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-zinc-200/80">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-zinc-800">Pedidos registrados:</span>
+              <span id="orders-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-zinc-900 text-amber-400">0</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="filter-order-all"
+                onclick="setOrderFilter('all')"
+                class="order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white cursor-pointer"
+              >
+                Todos
+              </button>
+              <button
+                type="button"
+                id="filter-order-pending"
+                onclick="setOrderFilter('pending')"
+                class="order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer"
+              >
+                Pendientes
+              </button>
+              <button
+                type="button"
+                id="filter-order-delivered"
+                onclick="setOrderFilter('delivered')"
+                class="order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer"
+              >
+                Entregados
+              </button>
+            </div>
+          </div>
+
+          <div id="orders-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. PESTAÑA "TARJETA / PAGO"                                           -->
+    <!-- ===================================================================== -->
+    <section id="tab-section-tarjeta" class="tab-section hidden animate-fade-in space-y-6">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Cobros y Transferencias</span>
+        <h2 class="text-2xl sm:text-3xl font-black text-zinc-900 tracking-tight">Tarjeta y Datos de Pago</h2>
+        <p class="text-sm text-zinc-600 mt-0.5">
+          Configura los datos de pago de UBC para copiarlos con un clic y pegarlos en tu app bancaria o compartirlos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Tarjeta visual para copiar rápidamente -->
+        <div class="lg:col-span-6 space-y-5">
+          <!-- Diseño estilo tarjeta bancaria oscura -->
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#181614] via-[#26211c] to-[#0d0c0b] text-white p-6 sm:p-7 shadow-xl border border-amber-500/25">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">
+                UBC • DATOS DE PAGO
+              </span>
+              <span id="preview-currency" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-white/10 text-zinc-200">
+                MXN
+              </span>
+            </div>
+
+            <div class="mt-6">
+              <span class="text-[11px] uppercase tracking-wider text-zinc-400 block">Banco / App</span>
+              <p id="preview-bank" class="text-lg font-bold text-white mt-0.5">BBVA / Transferencia</p>
+            </div>
+
+            <div class="mt-4 bg-black/35 border border-white/10 rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <span class="text-[11px] uppercase tracking-wider text-zinc-400 block">Tarjeta / CLABE / Cuenta</span>
+                <p id="preview-account" class="text-base sm:text-lg font-mono font-bold text-amber-300 tracking-wider truncate">
+                  4152 3130 9876 5432
+                </p>
+              </div>
+              <button
+                type="button"
+                onclick="copyPaymentField('accountNumber', 'Número de tarjeta / cuenta')"
+                class="shrink-0 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-extrabold text-xs transition cursor-pointer"
+              >
+                Copiar
+              </button>
+            </div>
+
+            <div class="mt-5 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider text-zinc-400 block">Titular</span>
+                <p id="preview-holder" class="text-sm font-bold text-zinc-100 uppercase">UBC HAMBURGUESAS</p>
+              </div>
+              <div class="text-left sm:text-right">
+                <span class="text-[11px] uppercase tracking-wider text-zinc-400 block">Referencia / Nota</span>
+                <p id="preview-reference" class="text-xs font-medium text-amber-200/90">Indicar nombre del cliente</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lista con botón Copiar individual para cada campo -->
+          <div class="bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6 space-y-3">
+            <h3 class="text-base font-extrabold text-zinc-900 mb-2">Copiar dato por separado</h3>
+
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase text-zinc-500 block">Titular</span>
+                <span id="copy-val-holder" class="text-sm font-semibold text-zinc-900 truncate block">—</span>
+              </div>
+              <button
+                type="button"
+                onclick="copyPaymentField('holderName', 'Titular')"
+                class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold shrink-0 transition cursor-pointer"
+              >
+                Copiar
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase text-zinc-500 block">Banco / App</span>
+                <span id="copy-val-bank" class="text-sm font-semibold text-zinc-900 truncate block">—</span>
+              </div>
+              <button
+                type="button"
+                onclick="copyPaymentField('bankName', 'Banco / App')"
+                class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold shrink-0 transition cursor-pointer"
+              >
+                Copiar
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase text-zinc-500 block">Tarjeta / CLABE / Cuenta</span>
+                <span id="copy-val-account" class="text-sm font-mono font-bold text-zinc-900 truncate block">—</span>
+              </div>
+              <button
+                type="button"
+                onclick="copyPaymentField('accountNumber', 'Tarjeta / CLABE / Cuenta')"
+                class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold shrink-0 transition cursor-pointer"
+              >
+                Copiar
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-50 border border-zinc-200/80">
+              <div class="min-w-0">
+                <span class="text-[11px] font-bold uppercase text-zinc-500 block">Referencia / Concepto</span>
+                <span id="copy-val-reference" class="text-sm font-semibold text-zinc-900 truncate block">—</span>
+              </div>
+              <button
+                type="button"
+                onclick="copyPaymentField('referenceNote', 'Referencia / Concepto')"
+                class="px-3.5 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold shrink-0 transition cursor-pointer"
+              >
+                Copiar
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onclick="copyAllPaymentInfo()"
+              class="w-full mt-2 py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+            >
+              copiar completo
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulario editable de información de pago (minimizado por defecto) -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6">
+          <div class="flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold text-base">✎</span>
+              <div>
+                <h3 class="text-lg font-extrabold text-zinc-900">Editar Información de Pago</h3>
+                <p class="text-xs text-zinc-500">Modifica los datos cuando lo necesites y guarda</p>
+              </div>
+            </div>
+            <button
+              id="toggle-payment-form-btn"
+              type="button"
+              onclick="toggleCollapsible('payment-form-panel', 'toggle-payment-form-btn', 'Editar', 'Cerrar')"
+              class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-400 font-extrabold text-xs shadow-sm transition cursor-pointer shrink-0"
+            >
+              Editar
+            </button>
+          </div>
+
+          <div id="payment-form-panel" class="hidden mt-4 pt-4 border-t border-zinc-100">
+            <form id="payment-form" class="space-y-4">
+              <div>
+                <label for="pay-holder" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                  Nombre del titular *
+                </label>
+                <input
+                  id="pay-holder"
+                  type="text"
+                  required
+                  placeholder="Ej. UBC Hamburguesas / Carlos Ruiz"
+                  class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="pay-bank" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Banco o App de pago *
+                  </label>
+                  <input
+                    id="pay-bank"
+                    type="text"
+                    required
+                    placeholder="Ej. BBVA, Nu, Spin, Mercado Pago"
+                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                  />
+                </div>
+
+                <div>
+                  <label for="pay-currency" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                    Moneda
+                  </label>
+                  <input
+                    id="pay-currency"
+                    type="text"
+                    placeholder="MXN"
+                    class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm font-semibold text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="pay-account" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                  Número de tarjeta, CLABE o cuenta *
+                </label>
+                <input
+                  id="pay-account"
+                  type="text"
+                  required
+                  placeholder="Ej. 012180015432109876 o 4152 3130 0000 1111"
+                  class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm font-mono font-semibold text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                />
+              </div>
+
+              <div>
+                <label for="pay-reference" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
+                  Referencia o instrucción de pago
+                </label>
+                <textarea
+                  id="pay-reference"
+                  rows="3"
+                  placeholder="Ej. Enviar comprobante por WhatsApp indicando el nombre del pedido."
+                  class="w-full rounded-xl border border-zinc-300 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+                ></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-3 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-amber-400 font-extrabold text-sm shadow-sm transition cursor-pointer"
+              >
+                Guardar Datos de Pago
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="bg-white border-t border-zinc-200/80 py-5 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+      <p class="font-medium text-zinc-700">
+        <span class="font-black text-zinc-900">UBC BURGERS</span> — Gestión de menú, pedidos y cobros.
+      </p>
+      <p>Sincronización en la nube UBC.</p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE APLICACIÓN (ESTADO, PERSISTENCIA, UI Y ACCIONES)            -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Claves de almacenamiento local para persistir el estado de UBC.
+     */
+    const STORAGE_KEYS = {
+      MENU: 'ubc_burgers_menu_v1',
+      ORDERS: 'ubc_burgers_orders_v1',
+      PAYMENT: 'ubc_burgers_payment_v1',
+    };
+
+    /**
+     * Hamburguesas iniciales de ejemplo para que el negocio arranque listo.
+     */
+    const DEFAULT_MENU = [
+      {
+        id: 'burger-clasica-ubc',
+        name: 'Clásica UBC',
+        price: 115,
+        category: 'Clásica Smash',
+        ingredients: 'Carne smash de res 150g, queso cheddar, lechuga fresca, tomate, cebolla morada y salsa secreta UBC.',
+        available: true,
+      },
+      {
+        id: 'burger-doble-queso-ahumada',
+        name: 'Doble Queso Ahumada',
+        price: 145,
+        category: 'Doble / Especial',
+        ingredients: 'Doble carne smash de res, doble queso manchego y cheddar ahumado, cebolla asada y aderezo ahumado.',
+        available: true,
+      },
+      {
+        id: 'burger-bbq-bacon',
+        name: 'BBQ Bacon',
+        price: 155,
+        category: 'Ahumada & BBQ',
+        ingredients: 'Carne de res jugosa, tocino ahumado crujiente, aro de cebolla, queso cheddar y salsa BBQ artesanal.',
+        available: true,
+      },
+    ];
+
+    /**
+     * Datos iniciales de pago / transferencia.
+     */
+    const DEFAULT_PAYMENT = {
+      holderName: 'UBC HAMBURGUESAS',
+      bankName: 'BBVA / Transferencia SPEI',
+      accountNumber: '012180015987654321',
+      referenceNote: 'Colocar nombre del cliente como concepto de pago',
+      currency: 'MXN',
+    };
+
+    /**
+     * Estado en memoria de la aplicación.
+     */
+    let state = {
+      activeTab: 'menu',
+      menuFilter: 'all', // 'all' | 'available'
+      orderFilter: 'all', // 'all' | 'pending' | 'delivered'
+      menu: [],
+      orders: [],
+      payment: { ...DEFAULT_PAYMENT },
+      draftQuantities: {}, // { [burgerId]: quantity }
+    };
+
+    /**
+     * Escapa caracteres HTML para evitar inyección en textos dinámicos.
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /**
+     * Formatea un número como moneda ($120.00).
+     */
+    function formatMoney(amount) {
+      const num = Number(amount) || 0;
+      return '$' + num.toLocaleString('es-MX', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    /**
+     * Formatea fecha/hora ISO o local a texto legible en español.
+     */
+    function formatDeliveryDate(dateStr) {
+      if (!dateStr) return 'Sin fecha definida';
+      const parsed = new Date(dateStr);
+      if (Number.isNaN(parsed.getTime())) return dateStr;
+      return parsed.toLocaleString('es-MX', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+    }
+
+    /**
+     * Muestra una notificación flotante no bloqueante (sin alert()).
+     */
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const palette = {
+        success: 'bg-zinc-900 text-white border-emerald-500/50',
+        warning: 'bg-zinc-900 text-white border-amber-500/50',
+        error: 'bg-red-950 text-red-100 border-red-500/50',
+      };
+
+      const badgeColor = {
+        success: 'bg-emerald-500 text-zinc-950',
+        warning: 'bg-amber-500 text-zinc-950',
+        error: 'bg-red-500 text-white',
+      };
+
+      const icon = {
+        success: '✓',
+        warning: '!',
+        error: '✕',
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium animate-fade-in ${palette[type] || palette.success}`;
+      toast.innerHTML = `
+        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${badgeColor[type] || badgeColor.success}">
+          ${icon[type] || '✓'}
+        </span>
+        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    /**
+     * Modal de confirmación personalizado (reemplaza window.confirm()).
+     */
+    function openConfirmModal({ title, message, confirmText = 'Confirmar', onConfirm }) {
+      const modal = document.getElementById('confirm-modal');
+      const titleEl = document.getElementById('confirm-title');
+      const msgEl = document.getElementById('confirm-message');
+      const okBtn = document.getElementById('confirm-ok-btn');
+      const cancelBtn = document.getElementById('confirm-cancel-btn');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      okBtn.textContent = confirmText;
+
+      const close = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      okBtn.onclick = () => {
+        close();
+        if (typeof onConfirm === 'function') onConfirm();
+      };
+
+      cancelBtn.onclick = close;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    /**
+     * Guarda el estado actual en localStorage con manejo de errores.
+     */
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+        localStorage.setItem(STORAGE_KEYS.PAYMENT, JSON.stringify(state.payment));
+      } catch (err) {
+        console.error('Error guardando en localStorage:', err);
+        showToast('No se pudo guardar localmente. Revisa el espacio del navegador.', 'error');
+      }
+    }
+
+    /**
+     * Carga los datos guardados desde localStorage o inicializa valores por defecto.
+     */
+    function loadFromStorage() {
+      try {
+        const savedMenu = localStorage.getItem(STORAGE_KEYS.MENU);
+        if (savedMenu !== null) {
+          const parsed = JSON.parse(savedMenu);
+          state.menu = Array.isArray(parsed) ? parsed : [...DEFAULT_MENU];
+        } else {
+          state.menu = [...DEFAULT_MENU];
+          localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+        }
+      } catch (err) {
+        console.error('Error leyendo menú:', err);
+        state.menu = [...DEFAULT_MENU];
+      }
+
+      try {
+        const savedOrders = localStorage.getItem(STORAGE_KEYS.ORDERS);
+        state.orders = savedOrders ? JSON.parse(savedOrders) : [];
+        if (!Array.isArray(state.orders)) state.orders = [];
+      } catch (err) {
+        console.error('Error leyendo pedidos:', err);
+        state.orders = [];
+      }
+
+      try {
+        const savedPayment = localStorage.getItem(STORAGE_KEYS.PAYMENT);
+        state.payment = savedPayment
+          ? { ...DEFAULT_PAYMENT, ...JSON.parse(savedPayment) }
+          : { ...DEFAULT_PAYMENT };
+      } catch (err) {
+        console.error('Error leyendo datos de pago:', err);
+        state.payment = { ...DEFAULT_PAYMENT };
+      }
+    }
+
+    /**
+     * Actualiza el indicador de conectividad en línea / sin conexión.
+     */
+    function updateOnlineStatus() {
+      const dot = document.getElementById('online-dot');
+      const label = document.getElementById('online-label');
+      const isOnline = navigator.onLine;
+
+      if (!dot || !label) return;
+      if (isOnline) {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
+        label.textContent = 'En línea';
+        label.className = 'font-medium text-emerald-300';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+        label.textContent = 'Sin red (Local)';
+        label.className = 'font-medium text-amber-300';
+      }
+    }
+
+    /**
+     * Actualiza los contadores y saldo pendiente mostrados en el encabezado y navegación.
+     */
+    function updateHeaderStats() {
+      const stockCountEl = document.getElementById('header-stock-count');
+      const pendingOrdersEl = document.getElementById('header-pending-orders');
+      const pendingBalanceEl = document.getElementById('header-pending-balance');
+      const navBadgeEl = document.getElementById('nav-orders-badge');
+
+      const availableCount = (state.menu || []).filter((b) => b.available).length;
+      const pendingOrders = (state.orders || []).filter((o) => o.status !== 'delivered');
+      const pendingBalance = pendingOrders.reduce((sum, order) => {
+        const total = Number(order.total) || 0;
+        const advance = Number(order.advance) || 0;
+        return sum + Math.max(0, total - advance);
+      }, 0);
+
+      if (stockCountEl) {
+        stockCountEl.textContent = `${availableCount} ${availableCount === 1 ? 'burger' : 'burgers'}`;
+      }
+      if (pendingOrdersEl) {
+        pendingOrdersEl.textContent = String(pendingOrders.length);
+      }
+      if (pendingBalanceEl) {
+        pendingBalanceEl.textContent = formatMoney(pendingBalance);
+      }
+      if (navBadgeEl) {
+        navBadgeEl.textContent = String(pendingOrders.length);
+      }
+    }
+
+    /**
+     * Cambia entre las 3 pestañas principales: 'menu', 'pedidos', 'tarjeta'.
+     */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+
+      const tabs = ['menu', 'pedidos', 'tarjeta'];
+      tabs.forEach((t) => {
+        const section = document.getElementById(`tab-section-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          btn.className =
+            'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer bg-amber-500 text-zinc-950 shadow-sm';
+        } else {
+          section.classList.add('hidden');
+          btn.className =
+            'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-zinc-300 hover:text-white hover:bg-zinc-800/80';
+        }
+      });
+
+      if (tabName === 'pedidos') {
+        renderOrderBurgerSelector();
+        recalculateOrderSummary();
+      } else if (tabName === 'tarjeta') {
+        renderPaymentView();
+      }
+    }
+
+    /**
+     * Abre o minimiza los paneles desplegables de agregar/editar y actualiza su botón.
+     */
+    function toggleCollapsible(panelId, btnId, openLabel, closeLabel) {
+      const panel = document.getElementById(panelId);
+      const btn = document.getElementById(btnId);
+      if (!panel || !btn) return;
+
+      const isHidden = panel.classList.contains('hidden');
+      if (isHidden) {
+        panel.classList.remove('hidden');
+        panel.classList.add('animate-fade-in');
+        btn.textContent = closeLabel;
+      } else {
+        panel.classList.add('hidden');
+        panel.classList.remove('animate-fade-in');
+        btn.textContent = openLabel;
+      }
+    }
+
+    /* ===================================================================== */
+    /* SECCIÓN 1: MENÚ                                                       */
+    /* ===================================================================== */
+
+    function setMenuFilter(filter) {
+      state.menuFilter = filter;
+      const allBtn = document.getElementById('filter-menu-all');
+      const availBtn = document.getElementById('filter-menu-available');
+
+      if (filter === 'all') {
+        allBtn.className = 'menu-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white cursor-pointer';
+        availBtn.className = 'menu-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer';
+      } else {
+        availBtn.className = 'menu-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white cursor-pointer';
+        allBtn.className = 'menu-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer';
+      }
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const listEl = document.getElementById('menu-list');
+      const totalBadge = document.getElementById('menu-total-badge');
+      totalBadge.textContent = String(state.menu.length);
+
+      const filtered = state.menuFilter === 'available'
+        ? state.menu.filter((b) => b.available)
+        : state.menu;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-dashed border-zinc-300 p-8 text-center">
+            <p class="text-base font-bold text-zinc-800">No hay hamburguesas en este filtro</p>
+            <p class="text-xs text-zinc-500 mt-1">Usa el formulario de la izquierda para agregar hamburguesas al menú de UBC.</p>
+          </div>
+        `;
+        updateHeaderStats();
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((burger) => {
+          const statusBadge = burger.available
+            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span> En existencia
+               </span>`
+            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-zinc-200 text-zinc-700">
+                 <span class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span> Agotada
+               </span>`;
+
+          return `
+            <article class="bg-white rounded-3xl border ${burger.available ? 'border-zinc-200/90' : 'border-zinc-200 opacity-80'} p-5 shadow-sm flex flex-col justify-between gap-4 transition hover:shadow-md">
+              <div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">${escapeHtml(burger.category || 'UBC')}</span>
+                    <h4 class="text-lg font-extrabold text-zinc-900 leading-tight mt-0.5">${escapeHtml(burger.name)}</h4>
+                  </div>
+                  <span class="text-lg font-black text-zinc-950 bg-amber-100/90 px-3 py-1 rounded-xl shrink-0">
+                    ${formatMoney(burger.price)}
+                  </span>
+                </div>
+
+                <div class="mt-2.5">${statusBadge}</div>
+
+                <p class="text-xs sm:text-sm text-zinc-600 mt-3 leading-relaxed">
+                  <strong class="text-zinc-800 font-semibold">Ingredientes:</strong> ${escapeHtml(burger.ingredients)}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-zinc-100 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="toggleBurgerAvailability('${escapeHtml(burger.id)}')"
+                  class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition cursor-pointer ${
+                    burger.available
+                      ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200'
+                      : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200'
+                  }"
+                >
+                  ${burger.available ? 'Marcar agotada' : 'Poner en existencia'}
+                </button>
+
+                <button
+                  type="button"
+                  onclick="deleteBurger('${escapeHtml(burger.id)}')"
+                  class="py-2 px-3 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition cursor-pointer"
+                  title="Eliminar hamburguesa"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      updateHeaderStats();
+      if (state.activeTab === 'pedidos') {
+        renderOrderBurgerSelector();
+        recalculateOrderSummary();
+      }
+    }
+
+    function toggleBurgerAvailability(id) {
+      const target = state.menu.find((b) => b.id === id);
+      if (!target) return;
+      target.available = !target.available;
+      if (!target.available) {
+        delete state.draftQuantities[id];
+      }
+      saveToStorage();
+      renderMenu();
+      showToast(
+        target.available ? `"${target.name}" ahora está en existencia.` : `"${target.name}" marcada como agotada.`,
+        target.available ? 'success' : 'warning'
+      );
+    }
+
+    function deleteBurger(id) {
+      const target = state.menu.find((b) => b.id === id);
+      if (!target) return;
+
+      openConfirmModal({
+        title: 'Eliminar hamburguesa',
+        message: `¿Deseas eliminar "${target.name}" del menú de UBC?`,
+        confirmText: 'Sí, eliminar',
+        onConfirm: () => {
+          state.menu = state.menu.filter((b) => b.id !== id);
+          delete state.draftQuantities[id];
+          saveToStorage();
+          renderMenu();
+          showToast(`"${target.name}" eliminada del menú.`, 'success');
+        },
+      });
+    }
+
+    function restoreDefaultMenu() {
+      openConfirmModal({
+        title: 'Restaurar menú base UBC',
+        message: 'Se restaurarán las hamburguesas iniciales de ejemplo (Clásica UBC, Doble Queso Ahumada y BBQ Bacon).',
+        confirmText: 'Restaurar',
+        onConfirm: () => {
+          state.menu = [...DEFAULT_MENU];
+          saveToStorage();
+          renderMenu();
+          showToast('Menú base UBC restaurado.', 'success');
+        },
+      });
+    }
+
+    document.getElementById('menu-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const name = document.getElementById('burger-name').value.trim();
+      const price = parseFloat(document.getElementById('burger-price').value);
+      const category = document.getElementById('burger-category').value;
+      const ingredients = document.getElementById('burger-ingredients').value.trim();
+      const available = document.getElementById('burger-available').checked;
+
+      if (!name || Number.isNaN(price) || price < 0 || !ingredients) {
+        showToast('Completa nombre, precio válido e ingredientes.', 'error');
+        return;
+      }
+
+      const newBurger = {
+        id: 'burger-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name,
+        price,
+        category,
+        ingredients,
+        available,
+      };
+
+      state.menu.unshift(newBurger);
+      saveToStorage();
+      renderMenu();
+      e.target.reset();
+      document.getElementById('burger-available').checked = true;
+      showToast(`"${name}" agregada al menú UBC.`, 'success');
+    });
+
+    /* ===================================================================== */
+    /* SECCIÓN 2: PEDIDOS                                                    */
+    /* ===================================================================== */
+
+    function renderOrderBurgerSelector() {
+      const container = document.getElementById('order-burgers-selector');
+      const availableBurgers = state.menu.filter((b) => b.available);
+
+      if (availableBurgers.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-5 px-3 bg-white rounded-xl border border-dashed border-zinc-300">
+            <p class="text-xs font-bold text-zinc-700">No hay hamburguesas en existencia en este momento.</p>
+            <button
+              type="button"
+              onclick="switchTab('menu')"
+              class="mt-2 text-xs font-extrabold text-amber-600 hover:underline cursor-pointer"
+            >
+              Ir a MENÚ para activar o agregar →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = availableBurgers
+        .map((burger) => {
+          const qty = state.draftQuantities[burger.id] || 0;
+          return `
+            <div class="flex items-center justify-between gap-3 bg-white p-3 rounded-xl border ${qty > 0 ? 'border-amber-400 bg-amber-50/30' : 'border-zinc-200/80'}">
+              <div class="min-w-0">
+                <p class="text-sm font-bold text-zinc-900 truncate">${escapeHtml(burger.name)}</p>
+                <p class="text-xs font-semibold text-amber-700">${formatMoney(burger.price)} c/u</p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onclick="changeDraftQty('${escapeHtml(burger.id)}', -1)"
+                  class="w-8 h-8 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-900 font-black text-base flex items-center justify-center transition cursor-pointer"
+                  aria-label="Restar ${escapeHtml(burger.name)}"
+                >
+                  −
+                </button>
+                <input
+                  type="number"
+                  min="0"
+                  value="${qty}"
+                  onchange="setDraftQty('${escapeHtml(burger.id)}', this.value)"
+                  class="w-12 text-center rounded-lg border border-zinc-300 py-1 text-sm font-bold text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                />
+                <button
+                  type="button"
+                  onclick="changeDraftQty('${escapeHtml(burger.id)}', 1)"
+                  class="w-8 h-8 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-black text-base flex items-center justify-center transition cursor-pointer"
+                  aria-label="Sumar ${escapeHtml(burger.name)}"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function changeDraftQty(burgerId, delta) {
+      const current = state.draftQuantities[burgerId] || 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete state.draftQuantities[burgerId];
+      } else {
+        state.draftQuantities[burgerId] = next;
+      }
+      renderOrderBurgerSelector();
+      recalculateOrderSummary();
+    }
+
+    function setDraftQty(burgerId, rawVal) {
+      const parsed = Math.max(0, parseInt(rawVal, 10) || 0);
+      if (parsed === 0) {
+        delete state.draftQuantities[burgerId];
+      } else {
+        state.draftQuantities[burgerId] = parsed;
+      }
+      renderOrderBurgerSelector();
+      recalculateOrderSummary();
+    }
+
+    function calculateCurrentDraftTotal() {
+      return state.menu.reduce((sum, burger) => {
+        if (!burger.available) return sum;
+        const qty = state.draftQuantities[burger.id] || 0;
+        return sum + qty * (Number(burger.price) || 0);
+      }, 0);
+    }
+
+    function recalculateOrderSummary() {
+      const total = calculateCurrentDraftTotal();
+      const advanceInput = document.getElementById('order-advance');
+      const advance = Math.max(0, parseFloat(advanceInput?.value) || 0);
+      const remaining = Math.max(0, total - advance);
+
+      document.getElementById('calc-total').textContent = formatMoney(total);
+      document.getElementById('calc-advance').textContent = formatMoney(advance);
+      document.getElementById('calc-remaining').textContent = formatMoney(remaining);
+    }
+
+    document.getElementById('order-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const clientName = document.getElementById('order-client-name').value.trim();
+      const whatsapp = document.getElementById('order-whatsapp').value.trim();
+      const address = document.getElementById('order-address').value.trim();
+      const deliveryDate = document.getElementById('order-delivery-date').value;
+      const advance = Math.max(0, parseFloat(document.getElementById('order-advance').value) || 0);
+
+      const items = [];
+      state.menu.forEach((burger) => {
+        const qty = state.draftQuantities[burger.id] || 0;
+        if (qty > 0) {
+          items.push({
+            burgerId: burger.id,
+            name: burger.name,
+            unitPrice: Number(burger.price) || 0,
+            quantity: qty,
+            subtotal: qty * (Number(burger.price) || 0),
+          });
+        }
+      });
+
+      if (!clientName || !whatsapp || !address || !deliveryDate) {
+        showToast('Completa cliente, WhatsApp, dirección y fecha de entrega.', 'error');
+        return;
+      }
+
+      if (items.length === 0) {
+        showToast('Selecciona al menos una hamburguesa para el pedido.', 'error');
+        return;
+      }
+
+      const total = items.reduce((acc, item) => acc + item.subtotal, 0);
+
+      const newOrder = {
+        id: 'ORD-' + Date.now().toString().slice(-6),
+        clientName,
+        whatsapp,
+        address,
+        deliveryDate,
+        items,
+        total,
+        advance,
+        status: 'pending', // 'pending' | 'delivered'
+        createdAt: new Date().toISOString(),
+      };
+
+      state.orders.unshift(newOrder);
+      state.draftQuantities = {};
+      saveToStorage();
+
+      e.target.reset();
+      document.getElementById('order-advance').value = '0';
+      setDefaultDeliveryDate();
+      renderOrderBurgerSelector();
+      recalculateOrderSummary();
+      renderOrders();
+
+      showToast(`Pedido de ${clientName} guardado (${formatMoney(total)}).`, 'success');
+    });
+
+    function setOrderFilter(filter) {
+      state.orderFilter = filter;
+      const buttons = {
+        all: document.getElementById('filter-order-all'),
+        pending: document.getElementById('filter-order-pending'),
+        delivered: document.getElementById('filter-order-delivered'),
+      };
+
+      Object.entries(buttons).forEach(([key, btn]) => {
+        if (key === filter) {
+          btn.className = 'order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white cursor-pointer';
+        } else {
+          btn.className = 'order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 cursor-pointer';
+        }
+      });
+
+      renderOrders();
+    }
+
+    /**
+     * Construye enlace directo a WhatsApp con detalle del pedido.
+     */
+    function buildWhatsAppUrl(order) {
+      const cleanPhone = String(order.whatsapp || '').replace(/\D/g, '');
+      const remaining = Math.max(0, (Number(order.total) || 0) - (Number(order.advance) || 0));
+      const burgerLines = (order.items || [])
+        .map((i) => `• ${i.quantity}x ${i.name} (${formatMoney(i.subtotal)})`)
+        .join('\n');
+
+      const message =
+        `Hola ${order.clientName}, te saludamos de *UBC Burgers* 🍔\n\n` +
+        `📋 *Pedido:* ${order.id}\n` +
+        `📅 *Entrega:* ${formatDeliveryDate(order.deliveryDate)}\n` +
+        `📍 *Dirección:* ${order.address}\n\n` +
+        `🥩 *Detalle:*\n${burgerLines}\n\n` +
+        `💰 *Total:* ${formatMoney(order.total)}\n` +
+        `💵 *Anticipo:* ${formatMoney(order.advance)}\n` +
+        `⏳ *Saldo pendiente:* ${formatMoney(remaining)}`;
+
+      const encodedText = encodeURIComponent(message);
+      return cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodedText}`
+        : `https://wa.me/?text=${encodedText}`;
+    }
+
+    /**
+     * Construye enlace directo a Google Maps con la dirección de entrega.
+     */
+    function buildMapsUrl(address) {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || '')}`;
+    }
+
+    function renderOrders() {
+      const listEl = document.getElementById('orders-list');
+      const countBadge = document.getElementById('orders-count-badge');
+      countBadge.textContent = String(state.orders.length);
+
+      const filtered = state.orders.filter((order) => {
+        if (state.orderFilter === 'pending') return order.status !== 'delivered';
+        if (state.orderFilter === 'delivered') return order.status === 'delivered';
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-3xl border border-dashed border-zinc-300 p-8 text-center">
+            <p class="text-base font-bold text-zinc-800">No hay pedidos en esta vista</p>
+            <p class="text-xs text-zinc-500 mt-1">Crea un nuevo pedido en el formulario o cambia el filtro de estado.</p>
+          </div>
+        `;
+        updateHeaderStats();
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((order) => {
+          const isDelivered = order.status === 'delivered';
+          const remaining = Math.max(0, (Number(order.total) || 0) - (Number(order.advance) || 0));
+          const waUrl = buildWhatsAppUrl(order);
+          const mapsUrl = buildMapsUrl(order.address);
+
+          const itemsHtml = (order.items || [])
+            .map(
+              (item) => `
+                <li class="flex items-center justify-between text-xs sm:text-sm py-1 border-b border-zinc-100 last:border-none">
+                  <span class="font-medium text-zinc-800">
+                    <strong class="font-extrabold text-amber-700">${item.quantity}x</strong> ${escapeHtml(item.name)}
+                  </span>
+                  <span class="font-semibold text-zinc-700">${formatMoney(item.subtotal)}</span>
+                </li>
+              `
+            )
+            .join('');
+
+          return `
+            <article class="bg-white rounded-3xl border ${isDelivered ? 'border-emerald-200 bg-emerald-50/15' : 'border-zinc-200/90'} p-5 shadow-sm space-y-4">
+              <!-- Cabecera del pedido -->
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-xs font-mono font-bold text-zinc-500">${escapeHtml(order.id)}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${
+                      isDelivered
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : 'bg-orange-100 text-orange-800'
+                    }">
+                      ${isDelivered ? 'Entregado' : 'Pendiente'}
+                    </span>
+                  </div>
+                  <h4 class="text-lg font-black text-zinc-900 mt-1">${escapeHtml(order.clientName)}</h4>
+                  <p class="text-xs text-zinc-600 mt-0.5">
+                    📅 Entrega: <strong class="text-zinc-800">${escapeHtml(formatDeliveryDate(order.deliveryDate))}</strong>
+                  </p>
+                  <p class="text-xs text-zinc-600 mt-0.5">
+                    📍 ${escapeHtml(order.address)}
+                  </p>
+                </div>
+
+                <div class="text-right bg-zinc-900 text-white px-3.5 py-2.5 rounded-2xl">
+                  <span class="text-[10px] uppercase tracking-wider text-zinc-400 block">Total</span>
+                  <span class="text-base font-black text-amber-400">${formatMoney(order.total)}</span>
+                </div>
+              </div>
+
+              <!-- Desglose de hamburguesas -->
+              <div class="bg-zinc-50 rounded-2xl p-3 border border-zinc-200/70">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 block mb-1.5">
+                  Hamburguesas del pedido
+                </span>
+                <ul class="divide-y divide-zinc-100">${itemsHtml}</ul>
+              </div>
+
+              <!-- Anticipo y Saldo Pendiente -->
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div class="bg-zinc-100 rounded-xl p-2.5">
+                  <span class="text-zinc-500 block">Anticipo</span>
+                  <span class="text-sm font-extrabold text-zinc-900">${formatMoney(order.advance)}</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200/70 rounded-xl p-2.5">
+                  <span class="text-emerald-700 block font-semibold">Saldo pendiente</span>
+                  <span class="text-sm font-black text-emerald-800">${formatMoney(remaining)}</span>
+                </div>
+              </div>
+
+              <!-- Botones directos: WhatsApp, Maps, Entregado, Eliminar -->
+              <div class="pt-2 border-t border-zinc-100 flex flex-wrap items-center gap-2">
+                <a
+                  href="${waUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition"
+                >
+                  <span>💬</span>
+                  <span>WhatsApp</span>
+                </a>
+
+                <a
+                  href="${mapsUrl}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 min-w-[130px] inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold transition"
+                >
+                  <span>🗺️</span>
+                  <span>Google Maps</span>
+                </a>
+
+                <button
+                  type="button"
+                  onclick="toggleOrderStatus('${escapeHtml(order.id)}')"
+                  class="py-2.5 px-3 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                    isDelivered
+                      ? 'bg-zinc-100 hover:bg-zinc-200 text-zinc-700 border-zinc-300'
+                      : 'bg-amber-100 hover:bg-amber-200 text-amber-950 border-amber-300'
+                  }"
+                >
+                  ${isDelivered ? 'Marcar pendiente' : '✓ Entregado'}
+                </button>
+
+                <button
+                  type="button"
+                  onclick="deleteOrder('${escapeHtml(order.id)}')"
+                  class="py-2.5 px-3 rounded-xl text-xs font-bold text-red-600 hover:bg-red-50 border border-transparent hover:border-red-200 transition cursor-pointer"
+                >
+                  Eliminar
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      updateHeaderStats();
+    }
+
+    function toggleOrderStatus(orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.status = order.status === 'delivered' ? 'pending' : 'delivered';
+      saveToStorage();
+      renderOrders();
+      showToast(
+        order.status === 'delivered'
+          ? `Pedido de ${order.clientName} marcado como entregado.`
+          : `Pedido de ${order.clientName} vuelto a pendiente.`,
+        'success'
+      );
+    }
+
+    function deleteOrder(orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+
+      openConfirmModal({
+        title: 'Eliminar pedido',
+        message: `¿Seguro que deseas eliminar el pedido ${order.id} de ${order.clientName}?`,
+        confirmText: 'Eliminar pedido',
+        onConfirm: () => {
+          state.orders = state.orders.filter((o) => o.id !== orderId);
+          saveToStorage();
+          renderOrders();
+          showToast(`Pedido ${order.id} eliminado.`, 'success');
+        },
+      });
+    }
+
+    /**
+     * Prellena la fecha de entrega con la hora actual + 1 hora por comodidad.
+     */
+    function setDefaultDeliveryDate() {
+      const input = document.getElementById('order-delivery-date');
+      if (!input) return;
+      const now = new Date(Date.now() + 60 * 60 * 1000);
+      const pad = (n) => String(n).padStart(2, '0');
+      const formatted =
+        `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` +
+        `T${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      input.value = formatted;
+    }
+
+    /* ===================================================================== */
+    /* SECCIÓN 3: TARJETA / PAGO                                             */
+    /* ===================================================================== */
+
+    function renderPaymentView() {
+      const p = state.payment;
+
+      // Rellenar formulario editable
+      document.getElementById('pay-holder').value = p.holderName || '';
+      document.getElementById('pay-bank').value = p.bankName || '';
+      document.getElementById('pay-account').value = p.accountNumber || '';
+      document.getElementById('pay-reference').value = p.referenceNote || '';
+      document.getElementById('pay-currency').value = p.currency || 'MXN';
+
+      // Rellenar tarjeta visual y lista de copiado rápido
+      document.getElementById('preview-holder').textContent = p.holderName || 'SIN TITULAR';
+      document.getElementById('preview-bank').textContent = p.bankName || 'SIN BANCO';
+      document.getElementById('preview-account').textContent = p.accountNumber || 'SIN NÚMERO';
+      document.getElementById('preview-reference').textContent = p.referenceNote || 'Sin referencia';
+      document.getElementById('preview-currency').textContent = p.currency || 'MXN';
+
+      document.getElementById('copy-val-holder').textContent = p.holderName || '—';
+      document.getElementById('copy-val-bank').textContent = p.bankName || '—';
+      document.getElementById('copy-val-account').textContent = p.accountNumber || '—';
+      document.getElementById('copy-val-reference').textContent = p.referenceNote || '—';
+    }
+
+    document.getElementById('payment-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      state.payment = {
+        holderName: document.getElementById('pay-holder').value.trim(),
+        bankName: document.getElementById('pay-bank').value.trim(),
+        accountNumber: document.getElementById('pay-account').value.trim(),
+        referenceNote: document.getElementById('pay-reference').value.trim(),
+        currency: (document.getElementById('pay-currency').value.trim() || 'MXN').toUpperCase(),
+      };
+
+      saveToStorage();
+      renderPaymentView();
+      showToast('Información de pago UBC guardada.', 'success');
+    });
+
+    /**
+     * Copia texto al portapapeles usando execCommand como respaldo fiable en iframes.
+     */
+    function copyTextToClipboard(text, label) {
+      if (!text) {
+        showToast(`No hay dato guardado para "${label}".`, 'warning');
+        return;
+      }
+
+      const fallbackCopy = () => {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast(`¡Copiado! ${label}`, 'success');
+        } catch (err) {
+          showToast('No se pudo copiar automáticamente.', 'error');
+        } finally {
+          document.body.removeChild(textarea);
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(`¡Copiado! ${label}`, 'success'),
+          fallbackCopy
+        );
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    function copyPaymentField(fieldKey, label) {
+      const value = state.payment[fieldKey] || '';
+      copyTextToClipboard(value, label);
+    }
+
+    function copyAllPaymentInfo() {
+      const p = state.payment;
+      const summary = [
+        `UBC Burgers - Datos de pago (${p.currency || 'MXN'})`,
+        `Titular: ${p.holderName || '-'}`,
+        `Banco / App: ${p.bankName || '-'}`,
+        `Tarjeta / CLABE / Cuenta: ${p.accountNumber || '-'}`,
+        `Referencia: ${p.referenceNote || '-'}`,
+      ].join('\n');
+
+      copyTextToClipboard(summary, 'Ficha completa de pago');
+    }
+
+    /* ===================================================================== */
+    /* INICIALIZACIÓN                                                        */
+    /* ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      updateOnlineStatus();
+      setDefaultDeliveryDate();
+      renderMenu();
+      renderOrders();
+      renderPaymentView();
+      renderOrderBurgerSelector();
+      recalculateOrderSummary();
+    });
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+  </script>
+</body>
+</html>
