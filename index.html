@@ -5,12 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UBC Burgers | Gestión de Menú, Pedidos y Pagos</title>
 
-  <!-- Fuente Inter para una estética urbana y limpia -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS vía CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -35,7 +33,6 @@
   </script>
 
   <style>
-    /* Ajustes visuales suaves y barra de desplazamiento discreta */
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #faf7f2;
@@ -75,10 +72,8 @@
 </head>
 <body class="min-h-screen flex flex-col bg-[#faf7f2] text-zinc-900 selection:bg-amber-400 selection:text-zinc-950">
 
-  <!-- Contenedor de notificaciones flotantes (reemplaza alert/confirm) -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
 
-  <!-- Modal de confirmación personalizado (sin window.confirm) -->
   <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-zinc-200 animate-fade-in">
       <div class="flex items-start gap-3.5">
@@ -103,11 +98,9 @@
     </div>
   </div>
 
-  <!-- ENCABEZADO PRINCIPAL UBC -->
   <header class="bg-[#0f0e0d] text-white border-b border-amber-500/20 sticky top-0 z-30 shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <!-- Marca UBC -->
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-600 text-zinc-950 flex items-center justify-center font-black text-xl shadow-md shadow-amber-500/20">
@@ -122,13 +115,11 @@
             </div>
           </div>
 
-          <!-- Indicador de estado en línea (solo círculo de estado) -->
           <div class="flex items-center justify-center bg-zinc-900/90 border border-zinc-800 p-2 rounded-full">
             <span id="online-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" title="En línea"></span>
           </div>
         </div>
 
-        <!-- Resumen rápido de métricas -->
         <div class="flex items-center gap-2 sm:gap-3 text-xs overflow-x-auto pb-1 md:pb-0">
           <div class="bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 shrink-0">
             <span class="text-zinc-400 block">En existencia</span>
@@ -145,7 +136,6 @@
         </div>
       </div>
 
-      <!-- NAVEGACIÓN DE 3 PESTAÑAS PRINCIPALES -->
       <nav aria-label="Secciones principales" class="mt-4 grid grid-cols-3 gap-2 bg-zinc-900/95 p-1.5 rounded-2xl border border-zinc-800">
         <button
           id="tab-btn-menu"
@@ -183,12 +173,8 @@
     </div>
   </header>
 
-  <!-- CONTENIDO PRINCIPAL -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
 
-    <!-- ===================================================================== -->
-    <!-- 1. PESTAÑA "MENÚ"                                                     -->
-    <!-- ===================================================================== -->
     <section id="tab-section-menu" class="tab-section animate-fade-in space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
@@ -208,7 +194,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Formulario para agregar hamburguesa (minimizado por defecto) -->
         <div class="lg:col-span-5 bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5">
@@ -314,7 +299,6 @@
           </div>
         </div>
 
-        <!-- Lista de hamburguesas actuales -->
         <div class="lg:col-span-7 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-zinc-200/80">
             <div class="flex items-center gap-2">
@@ -346,9 +330,6 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 2. PESTAÑA "PEDIDOS"                                                  -->
-    <!-- ===================================================================== -->
     <section id="tab-section-pedidos" class="tab-section hidden animate-fade-in space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
@@ -361,7 +342,6 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Formulario para crear pedido (minimizado por defecto) -->
         <div class="lg:col-span-6 bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -436,7 +416,6 @@
                 </div>
               </div>
 
-              <!-- Selector de hamburguesas en existencia -->
               <div class="border border-zinc-200 rounded-2xl p-3.5 bg-zinc-50/70">
                 <div class="flex items-center justify-between mb-2.5">
                   <span class="text-xs font-bold uppercase tracking-wider text-zinc-800">
@@ -447,7 +426,6 @@
                 <div id="order-burgers-selector" class="space-y-2.5 max-h-60 overflow-y-auto pr-1"></div>
               </div>
 
-              <!-- Anticipo y Resumen Automático -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
                 <div>
                   <label for="order-advance" class="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1.5">
@@ -467,7 +445,6 @@
                   </div>
                 </div>
 
-                <!-- Caja de cálculos automáticos -->
                 <div class="bg-[#0f0e0d] text-white rounded-2xl p-3.5 space-y-1.5">
                   <div class="flex items-center justify-between text-xs text-zinc-400">
                     <span>Total del pedido:</span>
@@ -494,7 +471,6 @@
           </div>
         </div>
 
-        <!-- Listado de pedidos registrados -->
         <div class="lg:col-span-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-4 rounded-2xl border border-zinc-200/80">
             <div class="flex items-center gap-2">
@@ -535,9 +511,6 @@
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 3. PESTAÑA "TARJETA / PAGO"                                           -->
-    <!-- ===================================================================== -->
     <section id="tab-section-tarjeta" class="tab-section hidden animate-fade-in space-y-6">
       <div>
         <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Cobros y Transferencias</span>
@@ -548,9 +521,7 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Tarjeta visual para copiar rápidamente -->
         <div class="lg:col-span-6 space-y-5">
-          <!-- Diseño estilo tarjeta bancaria oscura -->
           <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#181614] via-[#26211c] to-[#0d0c0b] text-white p-6 sm:p-7 shadow-xl border border-amber-500/25">
             <div class="flex items-center justify-between">
               <span class="text-xs font-extrabold uppercase tracking-widest text-amber-400">
@@ -594,7 +565,6 @@
             </div>
           </div>
 
-          <!-- Lista con botón Copiar individual para cada campo -->
           <div class="bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6 space-y-3">
             <h3 class="text-base font-extrabold text-zinc-900 mb-2">Copiar dato por separado</h3>
 
@@ -664,7 +634,6 @@
           </div>
         </div>
 
-        <!-- Formulario editable de información de pago (minimizado por defecto) -->
         <div class="lg:col-span-6 bg-white rounded-3xl border border-zinc-200/90 shadow-sm p-5 sm:p-6">
           <div class="flex items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5">
@@ -765,212 +734,189 @@
 
   </main>
 
-  <!-- PIE DE PÁGINA -->
   <footer class="bg-white border-t border-zinc-200/80 py-5 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
       <p class="font-medium text-zinc-700">
         <span class="font-black text-zinc-900">UBC BURGERS</span> — Gestión de menú, pedidos y cobros.
       </p>
-      <p>Sincronización en la nube UBC.</p>
+      <p id="cloud-sync-status">Sincronización en la nube UBC.</p>
     </div>
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- LÓGICA DE APLICACIÓN (ESTADO, PERSISTENCIA, UI Y ACCIONES)            -->
-  <!-- ===================================================================== -->
   <script>
-    /**
-     * Claves de almacenamiento local para persistir el estado de UBC.
-     */
     const STORAGE_KEYS = {
       MENU: 'ubc_burgers_menu_v1',
       ORDERS: 'ubc_burgers_orders_v1',
       PAYMENT: 'ubc_burgers_payment_v1',
     };
 
-    /**
-     * Hamburguesas iniciales de ejemplo para que el negocio arranque listo.
-     */
     const DEFAULT_MENU = [
       {
         id: 'burger-clasica-ubc',
-        name: 'Clásica UBC',
+        name: 'Clásica UBC Smash',
         price: 115,
         category: 'Clásica Smash',
-        ingredients: 'Carne smash de res 150g, queso cheddar, lechuga fresca, tomate, cebolla morada y salsa secreta UBC.',
+        ingredients: 'Carne de res smash 150g, queso americano, cebolla picada, pepinillos, aderezo secreto UBC en pan brioche.',
         available: true,
       },
       {
-        id: 'burger-doble-queso-ahumada',
+        id: 'burger-doble-ahumada',
         name: 'Doble Queso Ahumada',
         price: 145,
         category: 'Doble / Especial',
-        ingredients: 'Doble carne smash de res, doble queso manchego y cheddar ahumado, cebolla asada y aderezo ahumado.',
+        ingredients: 'Doble carne de res, doble queso cheddar ahumado, cebolla caramelizada y salsa de la casa.',
         available: true,
       },
       {
         id: 'burger-bbq-bacon',
-        name: 'BBQ Bacon',
+        name: 'BBQ Bacon UBC',
         price: 155,
         category: 'Ahumada & BBQ',
-        ingredients: 'Carne de res jugosa, tocino ahumado crujiente, aro de cebolla, queso cheddar y salsa BBQ artesanal.',
+        ingredients: 'Carne de res 180g, tocino crujiente, aro de cebolla empanizado, queso cheddar y salsa BBQ ahumada.',
         available: true,
       },
     ];
 
-    /**
-     * Datos iniciales de pago / transferencia.
-     */
     const DEFAULT_PAYMENT = {
       holderName: 'UBC HAMBURGUESAS',
-      bankName: 'BBVA / Transferencia SPEI',
-      accountNumber: '012180015987654321',
-      referenceNote: 'Colocar nombre del cliente como concepto de pago',
+      bankName: 'BBVA / Transferencia',
+      accountNumber: '4152 3130 9876 5432',
+      referenceNote: 'Indicar nombre del cliente',
       currency: 'MXN',
     };
 
-    /**
-     * Estado en memoria de la aplicación.
-     */
-    let state = {
-      activeTab: 'menu',
-      menuFilter: 'all', // 'all' | 'available'
-      orderFilter: 'all', // 'all' | 'pending' | 'delivered'
-      menu: [],
+    const state = {
+      menu: [...DEFAULT_MENU],
       orders: [],
       payment: { ...DEFAULT_PAYMENT },
-      draftQuantities: {}, // { [burgerId]: quantity }
+      activeTab: 'menu',
+      menuFilter: 'all',
+      orderFilter: 'all',
+      draftQuantities: {},
     };
 
-    /**
-     * Escapa caracteres HTML para evitar inyección en textos dinámicos.
-     */
-    function escapeHtml(str) {
-      return String(str ?? '')
+    window.state = state;
+    window.DEFAULT_MENU = DEFAULT_MENU;
+    window.DEFAULT_PAYMENT = DEFAULT_PAYMENT;
+    window.STORAGE_KEYS = STORAGE_KEYS;
+
+    function escapeHtml(value) {
+      return String(value ?? '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
-    /**
-     * Formatea un número como moneda ($120.00).
-     */
     function formatMoney(amount) {
-      const num = Number(amount) || 0;
-      return '$' + num.toLocaleString('es-MX', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      });
+      const numeric = Number(amount) || 0;
+      const currency = (state.payment && state.payment.currency) || 'MXN';
+      try {
+        return new Intl.NumberFormat('es-MX', {
+          style: 'currency',
+          currency: /^[A-Z]{3}$/.test(currency) ? currency : 'MXN',
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        }).format(numeric);
+      } catch (err) {
+        return `$${numeric.toFixed(2)}`;
+      }
     }
 
-    /**
-     * Formatea fecha/hora ISO o local a texto legible en español.
-     */
-    function formatDeliveryDate(dateStr) {
-      if (!dateStr) return 'Sin fecha definida';
-      const parsed = new Date(dateStr);
-      if (Number.isNaN(parsed.getTime())) return dateStr;
+    function formatDeliveryDate(isoOrLocal) {
+      if (!isoOrLocal) return 'Por confirmar';
+      const parsed = new Date(isoOrLocal);
+      if (Number.isNaN(parsed.getTime())) return String(isoOrLocal);
       return parsed.toLocaleString('es-MX', {
         dateStyle: 'medium',
         timeStyle: 'short',
       });
     }
 
-    /**
-     * Muestra una notificación flotante no bloqueante (sin alert()).
-     */
-    function showToast(message, type = 'success') {
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       if (!container) return;
 
-      const palette = {
-        success: 'bg-zinc-900 text-white border-emerald-500/50',
-        warning: 'bg-zinc-900 text-white border-amber-500/50',
-        error: 'bg-red-950 text-red-100 border-red-500/50',
-      };
-
-      const badgeColor = {
-        success: 'bg-emerald-500 text-zinc-950',
-        warning: 'bg-amber-500 text-zinc-950',
-        error: 'bg-red-500 text-white',
-      };
-
-      const icon = {
-        success: '✓',
-        warning: '!',
-        error: '✕',
+      const stylesByType = {
+        success: 'bg-zinc-900 text-white border-emerald-500/60',
+        warning: 'bg-zinc-900 text-amber-200 border-amber-500/60',
+        error: 'bg-red-950 text-red-100 border-red-500/60',
+        info: 'bg-zinc-900 text-white border-zinc-700',
       };
 
       const toast = document.createElement('div');
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-xl text-sm font-medium animate-fade-in ${palette[type] || palette.success}`;
-      toast.innerHTML = `
-        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${badgeColor[type] || badgeColor.success}">
-          ${icon[type] || '✓'}
-        </span>
-        <span class="flex-1 leading-snug">${escapeHtml(message)}</span>
-      `;
+      toast.className = `pointer-events-auto border rounded-2xl px-4 py-3 shadow-xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 animate-fade-in ${
+        stylesByType[type] || stylesByType.info
+      }`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
 
       container.appendChild(toast);
 
       setTimeout(() => {
         toast.style.opacity = '0';
-        toast.style.transform = 'translateY(6px)';
+        toast.style.transform = 'translateY(4px)';
         toast.style.transition = 'all 0.2s ease';
-        setTimeout(() => toast.remove(), 220);
+        setTimeout(() => {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 220);
       }, 2800);
     }
 
-    /**
-     * Modal de confirmación personalizado (reemplaza window.confirm()).
-     */
-    function openConfirmModal({ title, message, confirmText = 'Confirmar', onConfirm }) {
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal({ title, message, confirmText, onConfirm }) {
       const modal = document.getElementById('confirm-modal');
       const titleEl = document.getElementById('confirm-title');
       const msgEl = document.getElementById('confirm-message');
       const okBtn = document.getElementById('confirm-ok-btn');
-      const cancelBtn = document.getElementById('confirm-cancel-btn');
 
-      titleEl.textContent = title;
-      msgEl.textContent = message;
-      okBtn.textContent = confirmText;
-
-      const close = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-        okBtn.onclick = null;
-        cancelBtn.onclick = null;
-      };
-
-      okBtn.onclick = () => {
-        close();
+      if (!modal || !titleEl || !msgEl || !okBtn) {
         if (typeof onConfirm === 'function') onConfirm();
-      };
+        return;
+      }
 
-      cancelBtn.onclick = close;
+      titleEl.textContent = title || 'Confirmar acción';
+      msgEl.textContent = message || '¿Deseas continuar?';
+      okBtn.textContent = confirmText || 'Confirmar';
+      pendingConfirmCallback = typeof onConfirm === 'function' ? onConfirm : null;
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
     }
 
-    /**
-     * Guarda el estado actual en localStorage con manejo de errores.
-     */
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirm-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingConfirmCallback = null;
+    }
+
+    document.getElementById('confirm-cancel-btn')?.addEventListener('click', closeConfirmModal);
+    document.getElementById('confirm-ok-btn')?.addEventListener('click', () => {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (cb) cb();
+    });
+    document.getElementById('confirm-modal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'confirm-modal') closeConfirmModal();
+    });
+
     function saveToStorage() {
       try {
         localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
         localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
         localStorage.setItem(STORAGE_KEYS.PAYMENT, JSON.stringify(state.payment));
       } catch (err) {
-        console.error('Error guardando en localStorage:', err);
-        showToast('No se pudo guardar localmente. Revisa el espacio del navegador.', 'error');
+        console.error('Error guardando respaldo local:', err);
+      }
+
+      if (typeof window.syncUbcCloudState === 'function') {
+        window.syncUbcCloudState();
       }
     }
 
-    /**
-     * Carga los datos guardados desde localStorage o inicializa valores por defecto.
-     */
     function loadFromStorage() {
       try {
         const savedMenu = localStorage.getItem(STORAGE_KEYS.MENU);
@@ -1006,29 +952,20 @@
       }
     }
 
-    /**
-     * Actualiza el indicador de conectividad en línea / sin conexión.
-     */
     function updateOnlineStatus() {
       const dot = document.getElementById('online-dot');
-      const label = document.getElementById('online-label');
       const isOnline = navigator.onLine;
 
-      if (!dot || !label) return;
+      if (!dot) return;
       if (isOnline) {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
-        label.textContent = 'En línea';
-        label.className = 'font-medium text-emerald-300';
+        dot.title = 'En línea';
       } else {
         dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
-        label.textContent = 'Sin red (Local)';
-        label.className = 'font-medium text-amber-300';
+        dot.title = 'Sin red';
       }
     }
 
-    /**
-     * Actualiza los contadores y saldo pendiente mostrados en el encabezado y navegación.
-     */
     function updateHeaderStats() {
       const stockCountEl = document.getElementById('header-stock-count');
       const pendingOrdersEl = document.getElementById('header-pending-orders');
@@ -1057,9 +994,6 @@
       }
     }
 
-    /**
-     * Cambia entre las 3 pestañas principales: 'menu', 'pedidos', 'tarjeta'.
-     */
     function switchTab(tabName) {
       state.activeTab = tabName;
 
@@ -1069,13 +1003,17 @@
         const btn = document.getElementById(`tab-btn-${t}`);
 
         if (t === tabName) {
-          section.classList.remove('hidden');
-          btn.className =
-            'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer bg-amber-500 text-zinc-950 shadow-sm';
+          section?.classList.remove('hidden');
+          if (btn) {
+            btn.className =
+              'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer bg-amber-500 text-zinc-950 shadow-sm';
+          }
         } else {
-          section.classList.add('hidden');
-          btn.className =
-            'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-zinc-300 hover:text-white hover:bg-zinc-800/80';
+          section?.classList.add('hidden');
+          if (btn) {
+            btn.className =
+              'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all cursor-pointer text-zinc-300 hover:text-white hover:bg-zinc-800/80';
+          }
         }
       });
 
@@ -1087,9 +1025,6 @@
       }
     }
 
-    /**
-     * Abre o minimiza los paneles desplegables de agregar/editar y actualiza su botón.
-     */
     function toggleCollapsible(panelId, btnId, openLabel, closeLabel) {
       const panel = document.getElementById(panelId);
       const btn = document.getElementById(btnId);
@@ -1107,14 +1042,12 @@
       }
     }
 
-    /* ===================================================================== */
-    /* SECCIÓN 1: MENÚ                                                       */
-    /* ===================================================================== */
-
     function setMenuFilter(filter) {
       state.menuFilter = filter;
       const allBtn = document.getElementById('filter-menu-all');
       const availBtn = document.getElementById('filter-menu-available');
+
+      if (!allBtn || !availBtn) return;
 
       if (filter === 'all') {
         allBtn.className = 'menu-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white cursor-pointer';
@@ -1129,6 +1062,8 @@
     function renderMenu() {
       const listEl = document.getElementById('menu-list');
       const totalBadge = document.getElementById('menu-total-badge');
+      if (!listEl || !totalBadge) return;
+
       totalBadge.textContent = String(state.menu.length);
 
       const filtered = state.menuFilter === 'available'
@@ -1139,7 +1074,7 @@
         listEl.innerHTML = `
           <div class="col-span-full bg-white rounded-3xl border border-dashed border-zinc-300 p-8 text-center">
             <p class="text-base font-bold text-zinc-800">No hay hamburguesas en este filtro</p>
-            <p class="text-xs text-zinc-500 mt-1">Usa el formulario de la izquierda para agregar hamburguesas al menú de UBC.</p>
+            <p class="text-xs text-zinc-500 mt-1">Usa el botón Agregar para sumar hamburguesas al menú de UBC.</p>
           </div>
         `;
         updateHeaderStats();
@@ -1246,7 +1181,7 @@
     function restoreDefaultMenu() {
       openConfirmModal({
         title: 'Restaurar menú base UBC',
-        message: 'Se restaurarán las hamburguesas iniciales de ejemplo (Clásica UBC, Doble Queso Ahumada y BBQ Bacon).',
+        message: 'Se restaurarán las hamburguesas iniciales de ejemplo (Clásica UBC Smash, Doble Queso Ahumada y BBQ Bacon UBC).',
         confirmText: 'Restaurar',
         onConfirm: () => {
           state.menu = [...DEFAULT_MENU];
@@ -1257,7 +1192,7 @@
       });
     }
 
-    document.getElementById('menu-form').addEventListener('submit', (e) => {
+    document.getElementById('menu-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
 
       const name = document.getElementById('burger-name').value.trim();
@@ -1288,12 +1223,10 @@
       showToast(`"${name}" agregada al menú UBC.`, 'success');
     });
 
-    /* ===================================================================== */
-    /* SECCIÓN 2: PEDIDOS                                                    */
-    /* ===================================================================== */
-
     function renderOrderBurgerSelector() {
       const container = document.getElementById('order-burgers-selector');
+      if (!container) return;
+
       const availableBurgers = state.menu.filter((b) => b.available);
 
       if (availableBurgers.length === 0) {
@@ -1390,12 +1323,16 @@
       const advance = Math.max(0, parseFloat(advanceInput?.value) || 0);
       const remaining = Math.max(0, total - advance);
 
-      document.getElementById('calc-total').textContent = formatMoney(total);
-      document.getElementById('calc-advance').textContent = formatMoney(advance);
-      document.getElementById('calc-remaining').textContent = formatMoney(remaining);
+      const totalEl = document.getElementById('calc-total');
+      const advEl = document.getElementById('calc-advance');
+      const remEl = document.getElementById('calc-remaining');
+
+      if (totalEl) totalEl.textContent = formatMoney(total);
+      if (advEl) advEl.textContent = formatMoney(advance);
+      if (remEl) remEl.textContent = formatMoney(remaining);
     }
 
-    document.getElementById('order-form').addEventListener('submit', (e) => {
+    document.getElementById('order-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
 
       const clientName = document.getElementById('order-client-name').value.trim();
@@ -1439,7 +1376,7 @@
         items,
         total,
         advance,
-        status: 'pending', // 'pending' | 'delivered'
+        status: 'pending',
         createdAt: new Date().toISOString(),
       };
 
@@ -1466,6 +1403,7 @@
       };
 
       Object.entries(buttons).forEach(([key, btn]) => {
+        if (!btn) return;
         if (key === filter) {
           btn.className = 'order-filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-900 text-white cursor-pointer';
         } else {
@@ -1476,9 +1414,6 @@
       renderOrders();
     }
 
-    /**
-     * Construye enlace directo a WhatsApp con detalle del pedido.
-     */
     function buildWhatsAppUrl(order) {
       const cleanPhone = String(order.whatsapp || '').replace(/\D/g, '');
       const remaining = Math.max(0, (Number(order.total) || 0) - (Number(order.advance) || 0));
@@ -1502,9 +1437,6 @@
         : `https://wa.me/?text=${encodedText}`;
     }
 
-    /**
-     * Construye enlace directo a Google Maps con la dirección de entrega.
-     */
     function buildMapsUrl(address) {
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address || '')}`;
     }
@@ -1512,6 +1444,8 @@
     function renderOrders() {
       const listEl = document.getElementById('orders-list');
       const countBadge = document.getElementById('orders-count-badge');
+      if (!listEl || !countBadge) return;
+
       countBadge.textContent = String(state.orders.length);
 
       const filtered = state.orders.filter((order) => {
@@ -1553,7 +1487,6 @@
 
           return `
             <article class="bg-white rounded-3xl border ${isDelivered ? 'border-emerald-200 bg-emerald-50/15' : 'border-zinc-200/90'} p-5 shadow-sm space-y-4">
-              <!-- Cabecera del pedido -->
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-2">
@@ -1581,7 +1514,6 @@
                 </div>
               </div>
 
-              <!-- Desglose de hamburguesas -->
               <div class="bg-zinc-50 rounded-2xl p-3 border border-zinc-200/70">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 block mb-1.5">
                   Hamburguesas del pedido
@@ -1589,7 +1521,6 @@
                 <ul class="divide-y divide-zinc-100">${itemsHtml}</ul>
               </div>
 
-              <!-- Anticipo y Saldo Pendiente -->
               <div class="grid grid-cols-2 gap-2.5 text-xs">
                 <div class="bg-zinc-100 rounded-xl p-2.5">
                   <span class="text-zinc-500 block">Anticipo</span>
@@ -1601,7 +1532,6 @@
                 </div>
               </div>
 
-              <!-- Botones directos: WhatsApp, Maps, Entregado, Eliminar -->
               <div class="pt-2 border-t border-zinc-100 flex flex-wrap items-center gap-2">
                 <a
                   href="${waUrl}"
@@ -1682,9 +1612,6 @@
       });
     }
 
-    /**
-     * Prellena la fecha de entrega con la hora actual + 1 hora por comodidad.
-     */
     function setDefaultDeliveryDate() {
       const input = document.getElementById('order-delivery-date');
       if (!input) return;
@@ -1696,34 +1623,45 @@
       input.value = formatted;
     }
 
-    /* ===================================================================== */
-    /* SECCIÓN 3: TARJETA / PAGO                                             */
-    /* ===================================================================== */
-
     function renderPaymentView() {
-      const p = state.payment;
+      const p = state.payment || DEFAULT_PAYMENT;
 
-      // Rellenar formulario editable
-      document.getElementById('pay-holder').value = p.holderName || '';
-      document.getElementById('pay-bank').value = p.bankName || '';
-      document.getElementById('pay-account').value = p.accountNumber || '';
-      document.getElementById('pay-reference').value = p.referenceNote || '';
-      document.getElementById('pay-currency').value = p.currency || 'MXN';
+      const payHolder = document.getElementById('pay-holder');
+      const payBank = document.getElementById('pay-bank');
+      const payAccount = document.getElementById('pay-account');
+      const payReference = document.getElementById('pay-reference');
+      const payCurrency = document.getElementById('pay-currency');
 
-      // Rellenar tarjeta visual y lista de copiado rápido
-      document.getElementById('preview-holder').textContent = p.holderName || 'SIN TITULAR';
-      document.getElementById('preview-bank').textContent = p.bankName || 'SIN BANCO';
-      document.getElementById('preview-account').textContent = p.accountNumber || 'SIN NÚMERO';
-      document.getElementById('preview-reference').textContent = p.referenceNote || 'Sin referencia';
-      document.getElementById('preview-currency').textContent = p.currency || 'MXN';
+      if (payHolder) payHolder.value = p.holderName || '';
+      if (payBank) payBank.value = p.bankName || '';
+      if (payAccount) payAccount.value = p.accountNumber || '';
+      if (payReference) payReference.value = p.referenceNote || '';
+      if (payCurrency) payCurrency.value = p.currency || 'MXN';
 
-      document.getElementById('copy-val-holder').textContent = p.holderName || '—';
-      document.getElementById('copy-val-bank').textContent = p.bankName || '—';
-      document.getElementById('copy-val-account').textContent = p.accountNumber || '—';
-      document.getElementById('copy-val-reference').textContent = p.referenceNote || '—';
+      const prevHolder = document.getElementById('preview-holder');
+      const prevBank = document.getElementById('preview-bank');
+      const prevAccount = document.getElementById('preview-account');
+      const prevReference = document.getElementById('preview-reference');
+      const prevCurrency = document.getElementById('preview-currency');
+
+      if (prevHolder) prevHolder.textContent = p.holderName || 'SIN TITULAR';
+      if (prevBank) prevBank.textContent = p.bankName || 'SIN BANCO';
+      if (prevAccount) prevAccount.textContent = p.accountNumber || 'SIN NÚMERO';
+      if (prevReference) prevReference.textContent = p.referenceNote || 'Sin referencia';
+      if (prevCurrency) prevCurrency.textContent = p.currency || 'MXN';
+
+      const copyHolder = document.getElementById('copy-val-holder');
+      const copyBank = document.getElementById('copy-val-bank');
+      const copyAccount = document.getElementById('copy-val-account');
+      const copyReference = document.getElementById('copy-val-reference');
+
+      if (copyHolder) copyHolder.textContent = p.holderName || '—';
+      if (copyBank) copyBank.textContent = p.bankName || '—';
+      if (copyAccount) copyAccount.textContent = p.accountNumber || '—';
+      if (copyReference) copyReference.textContent = p.referenceNote || '—';
     }
 
-    document.getElementById('payment-form').addEventListener('submit', (e) => {
+    document.getElementById('payment-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
 
       state.payment = {
@@ -1739,9 +1677,6 @@
       showToast('Información de pago UBC guardada.', 'success');
     });
 
-    /**
-     * Copia texto al portapapeles usando execCommand como respaldo fiable en iframes.
-     */
     function copyTextToClipboard(text, label) {
       if (!text) {
         showToast(`No hay dato guardado para "${label}".`, 'warning');
@@ -1794,9 +1729,6 @@
       copyTextToClipboard(summary, 'Ficha completa de pago');
     }
 
-    /* ===================================================================== */
-    /* INICIALIZACIÓN                                                        */
-    /* ===================================================================== */
     window.addEventListener('DOMContentLoaded', () => {
       loadFromStorage();
       updateOnlineStatus();
@@ -1806,10 +1738,196 @@
       renderPaymentView();
       renderOrderBurgerSelector();
       recalculateOrderSummary();
+      if (typeof window.initUbcFirebaseSync === 'function') {
+        window.initUbcFirebaseSync();
+      }
     });
 
-    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('online', () => {
+      updateOnlineStatus();
+      if (typeof window.syncUbcCloudState === 'function') {
+        window.syncUbcCloudState();
+      }
+    });
     window.addEventListener('offline', updateOnlineStatus);
+  </script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      onAuthStateChanged,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDS8w6n-CzsBBChiamSaBHbYEolKJXBHzs",
+      authDomain: "ubc-burgers.firebaseapp.com",
+      projectId: "ubc-burgers",
+      storageBucket: "ubc-burgers.firebasestorage.app",
+      messagingSenderId: "514255009461",
+      appId: "1:514255009461:web:19d2419f6c08c5ee06b0fc"
+    };
+
+    const appId = typeof __app_id !== 'undefined' && __app_id
+      ? __app_id
+      : (firebaseConfig.projectId || 'ubc-burgers');
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let isApplyingRemoteSnapshot = false;
+    let unsubscribeSnapshot = null;
+
+    function setCloudStatusText(text) {
+      const el = document.getElementById('cloud-sync-status');
+      if (el) el.textContent = text;
+    }
+
+    function getSharedStoreDocRef(uid) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'ubc_store', uid);
+    }
+
+    async function writeCloudSnapshot() {
+      if (!currentUser || isApplyingRemoteSnapshot) return;
+
+      try {
+        setCloudStatusText('Guardando en la nube...');
+        const docRef = getSharedStoreDocRef(currentUser.uid);
+        await setDoc(
+          docRef,
+          {
+            menu: JSON.stringify(state.menu || []),
+            orders: JSON.stringify(state.orders || []),
+            payment: JSON.stringify(state.payment || DEFAULT_PAYMENT),
+            updatedAt: new Date().toISOString(),
+            ownerUid: currentUser.uid,
+          },
+          { merge: true }
+        );
+        setCloudStatusText('Sincronizado en la nube UBC.');
+      } catch (err) {
+        console.error('Error al guardar en Firestore:', err);
+        setCloudStatusText('Respaldo local activo.');
+      }
+    }
+
+    function applyCloudPayload(data) {
+      if (!data) return;
+
+      isApplyingRemoteSnapshot = true;
+      try {
+        if (typeof data.menu === 'string') {
+          const parsedMenu = JSON.parse(data.menu);
+          if (Array.isArray(parsedMenu)) {
+            state.menu = parsedMenu;
+            localStorage.setItem(STORAGE_KEYS.MENU, JSON.stringify(state.menu));
+          }
+        }
+
+        if (typeof data.orders === 'string') {
+          const parsedOrders = JSON.parse(data.orders);
+          if (Array.isArray(parsedOrders)) {
+            state.orders = parsedOrders;
+            localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(state.orders));
+          }
+        }
+
+        if (typeof data.payment === 'string') {
+          const parsedPayment = JSON.parse(data.payment);
+          if (parsedPayment && typeof parsedPayment === 'object') {
+            state.payment = { ...DEFAULT_PAYMENT, ...parsedPayment };
+            localStorage.setItem(STORAGE_KEYS.PAYMENT, JSON.stringify(state.payment));
+          }
+        }
+
+        renderMenu();
+        renderOrders();
+        renderPaymentView();
+        renderOrderBurgerSelector();
+        recalculateOrderSummary();
+        setCloudStatusText('Sincronizado en la nube UBC.');
+      } catch (err) {
+        console.error('Error al interpretar datos de Firestore:', err);
+      } finally {
+        isApplyingRemoteSnapshot = false;
+      }
+    }
+
+    function subscribeToCloudStore(uid) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      const docRef = getSharedStoreDocRef(uid);
+
+      unsubscribeSnapshot = onSnapshot(
+        docRef,
+        async (snap) => {
+          if (snap.exists()) {
+            applyCloudPayload(snap.data());
+          } else {
+            await writeCloudSnapshot();
+          }
+        },
+        (err) => {
+          console.error('Error escuchando cambios en Firestore:', err);
+          setCloudStatusText('Respaldo local activo.');
+        }
+      );
+    }
+
+    window.syncUbcCloudState = async function () {
+      if (!currentUser) return;
+      await writeCloudSnapshot();
+    };
+
+    window.initUbcFirebaseSync = async function () {
+      try {
+        setCloudStatusText('Conectando con la nube UBC...');
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user) {
+            subscribeToCloudStore(user.uid);
+          } else if (unsubscribeSnapshot) {
+            unsubscribeSnapshot();
+            unsubscribeSnapshot = null;
+          }
+        });
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        if (auth.currentUser) {
+          currentUser = auth.currentUser;
+          const docRef = getSharedStoreDocRef(currentUser.uid);
+          const existing = await getDoc(docRef);
+          if (existing.exists()) {
+            applyCloudPayload(existing.data());
+          } else {
+            await writeCloudSnapshot();
+          }
+        }
+      } catch (err) {
+        console.error('Error inicializando autenticación/Firestore:', err);
+        setCloudStatusText('Respaldo local activo.');
+      }
+    };
   </script>
 </body>
 </html>
